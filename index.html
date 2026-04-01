@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Quick Concept Explainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+:root{--bg:#0a0e1a;--surface:#111827;--surface2:#1a2235;--border:rgba(99,179,237,0.15);--accent:#63b3ed;--accent2:#9f7aea;--accent3:#68d391;--accent4:#f6ad55;--text:#e2e8f0;--muted:#718096;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(99,179,237,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(99,179,237,0.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;}
+.container{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:2rem 1.5rem 5rem;}
+.header{text-align:center;margin-bottom:2.5rem;animation:fadeDown 0.6s ease both;}
+.badge{display:inline-block;font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:4px 14px;letter-spacing:2px;text-transform:uppercase;margin-bottom:1.2rem;opacity:.85;}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;line-height:1.1;background:linear-gradient(135deg,#e2e8f0 0%,#63b3ed 50%,#9f7aea 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.75rem;}
+.subtitle{font-size:1rem;color:var(--muted);font-weight:300;letter-spacing:.02em;}
+.categories{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:2rem;animation:fadeUp 0.6s 0.15s ease both;}
+.cat-chip{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 16px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s;}
+.cat-chip:hover{border-color:var(--accent);color:var(--accent);}
+.cat-chip.active{background:rgba(99,179,237,0.12);border-color:var(--accent);color:var(--accent);}
+.search-section{animation:fadeUp 0.6s 0.25s ease both;margin-bottom:2rem;}
+.input-row{display:flex;gap:10px;align-items:stretch;}
+.topic-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 20px;font-family:'Space Mono',monospace;font-size:14px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;}
+.topic-input::placeholder{color:var(--muted);}
+.topic-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,179,237,.12);}
+.explain-btn{background:linear-gradient(135deg,#63b3ed,#9f7aea);border:none;border-radius:14px;padding:14px 28px;font-family:'Sora',sans-serif;font-size:14px;font-weight:600;color:#fff;cursor:pointer;transition:opacity .2s,transform .15s;white-space:nowrap;}
+.explain-btn:hover{opacity:.88;transform:translateY(-1px);}
+.explain-btn:active{transform:scale(.97);}
+.explain-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.popular{margin-top:1rem;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.popular-label{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:1px;}
+.topic-pill{background:var(--surface2);border:1px solid rgba(255,255,255,.06);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s;}
+.topic-pill:hover{color:var(--text);border-color:rgba(255,255,255,.15);}
+#loading-area{display:none;}
+.skeleton{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1.5rem 1.75rem;overflow:hidden;position:relative;}
+.skeleton-line{height:14px;border-radius:7px;background:var(--surface2);margin-bottom:10px;position:relative;overflow:hidden;}
+.skeleton-line::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(99,179,237,.08),transparent);animation:shimmer 1.4s infinite;}
+#result-area{display:none;animation:fadeUp .5s ease both;}
+.result-header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;}
+.topic-tag{font-family:'Space Mono',monospace;font-size:13px;color:var(--accent);background:rgba(99,179,237,.1);border:1px solid rgba(99,179,237,.2);border-radius:8px;padding:4px 12px;}
+.cards-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:16px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1.5rem 1.75rem;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.3);}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.card-explain::before{background:linear-gradient(90deg,#63b3ed,#9f7aea);}
+.card-example::before{background:linear-gradient(90deg,#68d391,#63b3ed);}
+.card-trick::before{background:linear-gradient(90deg,#f6ad55,#fc8181);}
+.card-icon-row{display:flex;align-items:center;gap:10px;margin-bottom:1rem;}
+.card-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.icon-explain{background:rgba(99,179,237,.12);}
+.icon-example{background:rgba(104,211,145,.12);}
+.icon-trick{background:rgba(246,173,85,.12);}
+.card-label{font-family:'Space Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:2px;}
+.label-explain{color:var(--accent);}
+.label-example{color:var(--accent3);}
+.label-trick{color:var(--accent4);}
+.card-content{font-size:15px;line-height:1.75;color:var(--text);white-space:pre-wrap;}
+
+/* ===== CODE SPACE ===== */
+.code-space{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;position:relative;margin-top:4px;}
+.code-space::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#fc8181,#f6ad55,#68d391,#63b3ed,#9f7aea);z-index:1;}
+.code-space-header{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.5rem 0;}
+.code-space-title-row{display:flex;align-items:center;gap:10px;}
+.code-icon{width:36px;height:36px;border-radius:10px;background:rgba(252,129,129,.1);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.code-space-label{font-family:'Space Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#fc8181;}
+.win-dots{display:flex;gap:6px;}
+.win-dot{width:11px;height:11px;border-radius:50%;}
+.dot-red{background:#ff5f56;}.dot-yellow{background:#ffbd2e;}.dot-green{background:#27c93f;}
+.lang-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-top:1rem;padding:0 1.5rem;overflow-x:auto;}
+.lang-tab{font-family:'Space Mono',monospace;font-size:12px;padding:8px 18px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s;display:flex;align-items:center;gap:7px;white-space:nowrap;user-select:none;}
+.lang-tab:hover{color:var(--text);}
+.lang-tab.active{color:var(--text);border-bottom-color:var(--accent);}
+.lang-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dot-c{background:#555599;}.dot-py{background:#3572A5;}.dot-java{background:#b07219;}.dot-cpp{background:#f34b7d;}
+.code-panels{position:relative;}
+.code-panel{display:none;}
+.code-panel.active{display:block;}
+.editor-bar{display:flex;align-items:center;justify-content:space-between;padding:.55rem 1.5rem;background:rgba(0,0,0,.25);border-bottom:1px solid var(--border);}
+.file-name{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);}
+.copy-btn{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:6px;padding:3px 10px;cursor:pointer;transition:all .2s;letter-spacing:.5px;}
+.copy-btn:hover{color:var(--text);border-color:rgba(255,255,255,.2);}
+.copy-btn.copied{color:var(--accent3);border-color:var(--accent3);}
+.code-wrap{display:flex;overflow:hidden;}
+.line-nums{padding:1.2rem 0 1.2rem .9rem;background:rgba(0,0,0,.2);font-family:'Space Mono',monospace;font-size:13px;line-height:1.7;color:rgba(255,255,255,.18);text-align:right;user-select:none;min-width:42px;border-right:1px solid var(--border);flex-shrink:0;}
+.code-scroll{flex:1;overflow-x:auto;}
+.code-panel pre{margin:0;padding:0;}
+.code-panel pre code.hljs{background:transparent !important;padding:1.2rem 1.4rem !important;font-family:'Space Mono',monospace !important;font-size:13px !important;line-height:1.7 !important;display:block;max-height:380px;overflow-y:auto;}
+.code-placeholder{padding:3rem 1.5rem;text-align:center;color:var(--muted);font-size:14px;font-family:'Space Mono',monospace;}
+.code-placeholder-icon{font-size:2.5rem;display:block;margin-bottom:.75rem;opacity:.5;}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.footer{text-align:center;margin-top:4rem;font-size:12px;color:var(--muted);font-family:'Space Mono',monospace;opacity:.5;}
+@media(max-width:600px){.input-row{flex-direction:column;}h1{font-size:2rem;}.lang-tab{padding:8px 11px;font-size:11px;}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <div class="badge">⚡ Instant Revision Tool</div>
+  <h1>Quick Concept<br/>Explainer</h1>
+  <p class="subtitle">Any CS topic · 3 lines · Example · Trick · Code in 4 languages</p>
+</div>
+
+<div class="categories" id="categories">
+  <div class="cat-chip active" data-cat="all">All</div>
+  <div class="cat-chip" data-cat="os">OS &amp; Systems</div>
+  <div class="cat-chip" data-cat="ds">Data Structures</div>
+  <div class="cat-chip" data-cat="algo">Algorithms</div>
+  <div class="cat-chip" data-cat="net">Networking</div>
+  <div class="cat-chip" data-cat="db">Databases</div>
+  <div class="cat-chip" data-cat="lang">Programming</div>
+  <div class="cat-chip" data-cat="ml">AI / ML</div>
+</div>
+
+<div class="search-section">
+  <div class="input-row">
+    <input type="text" class="topic-input" id="topicInput" placeholder="e.g. Pointers, Deadlock, Binary Search..." autocomplete="off"/>
+    <button class="explain-btn" id="explainBtn" onclick="explain()">Explain ⚡</button>
+  </div>
+  <div class="popular" id="popular-area"><span class="popular-label">Try →</span></div>
+</div>
+
+<div id="loading-area">
+  <div class="skeleton" style="margin-bottom:14px;">
+    <div class="skeleton-line" style="width:30%;height:11px;margin-bottom:16px;"></div>
+    <div class="skeleton-line" style="width:95%;"></div><div class="skeleton-line" style="width:85%;"></div><div class="skeleton-line" style="width:70%;"></div>
+  </div>
+  <div class="skeleton" style="margin-bottom:14px;">
+    <div class="skeleton-line" style="width:25%;height:11px;margin-bottom:16px;"></div>
+    <div class="skeleton-line" style="width:90%;"></div><div class="skeleton-line" style="width:80%;"></div>
+  </div>
+  <div class="skeleton" style="margin-bottom:14px;">
+    <div class="skeleton-line" style="width:28%;height:11px;margin-bottom:16px;"></div>
+    <div class="skeleton-line" style="width:88%;"></div><div class="skeleton-line" style="width:60%;"></div>
+  </div>
+  <div class="skeleton">
+    <div class="skeleton-line" style="width:35%;height:11px;margin-bottom:16px;"></div>
+    <div class="skeleton-line" style="width:92%;"></div><div class="skeleton-line" style="width:78%;"></div><div class="skeleton-line" style="width:85%;"></div>
+  </div>
+</div>
+
+<div id="result-area">
+  <div class="result-header">
+    <span style="font-size:13px;color:var(--muted);">Explaining</span>
+    <span class="topic-tag" id="result-topic-tag">—</span>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card card-explain">
+      <div class="card-icon-row"><div class="card-icon icon-explain">🧠</div><span class="card-label label-explain">What it is</span></div>
+      <div class="card-content" id="card-explain">—</div>
+    </div>
+    <div class="card card-example">
+      <div class="card-icon-row"><div class="card-icon icon-example">💡</div><span class="card-label label-example">Example</span></div>
+      <div class="card-content" id="card-example">—</div>
+    </div>
+    <div class="card card-trick">
+      <div class="card-icon-row"><div class="card-icon icon-trick">🔑</div><span class="card-label label-trick">One trick to remember</span></div>
+      <div class="card-content" id="card-trick">—</div>
+    </div>
+  </div>
+
+  <!-- CODE SPACE -->
+  <div class="code-space">
+    <div class="code-space-header">
+      <div class="code-space-title-row">
+        <div class="code-icon">💻</div>
+        <span class="code-space-label">Code Space</span>
+      </div>
+      <div class="win-dots">
+        <div class="win-dot dot-red"></div>
+        <div class="win-dot dot-yellow"></div>
+        <div class="win-dot dot-green"></div>
+      </div>
+    </div>
+
+    <div class="lang-tabs">
+      <div class="lang-tab active" data-lang="c" onclick="switchLang('c')"><span class="lang-dot dot-c"></span>C</div>
+      <div class="lang-tab" data-lang="python" onclick="switchLang('python')"><span class="lang-dot dot-py"></span>Python</div>
+      <div class="lang-tab" data-lang="java" onclick="switchLang('java')"><span class="lang-dot dot-java"></span>Java</div>
+      <div class="lang-tab" data-lang="cpp" onclick="switchLang('cpp')"><span class="lang-dot dot-cpp"></span>C++</div>
+    </div>
+
+    <div class="code-panels">
+
+      <div class="code-panel active" id="panel-c">
+        <div class="editor-bar">
+          <span class="file-name" id="fname-c">main.c</span>
+          <button class="copy-btn" onclick="copyCode('c')">⎘ Copy</button>
+        </div>
+        <div id="placeholder-c" class="code-placeholder"><span class="code-placeholder-icon">⌨</span>Hit Explain to generate C code</div>
+        <div class="code-wrap" id="wrap-c" style="display:none;">
+          <div class="line-nums" id="lnums-c"></div>
+          <div class="code-scroll"><pre><code class="language-c" id="code-c"></code></pre></div>
+        </div>
+      </div>
+
+      <div class="code-panel" id="panel-python">
+        <div class="editor-bar">
+          <span class="file-name" id="fname-python">main.py</span>
+          <button class="copy-btn" onclick="copyCode('python')">⎘ Copy</button>
+        </div>
+        <div id="placeholder-python" class="code-placeholder"><span class="code-placeholder-icon">⌨</span>Hit Explain to generate Python code</div>
+        <div class="code-wrap" id="wrap-python" style="display:none;">
+          <div class="line-nums" id="lnums-python"></div>
+          <div class="code-scroll"><pre><code class="language-python" id="code-python"></code></pre></div>
+        </div>
+      </div>
+
+      <div class="code-panel" id="panel-java">
+        <div class="editor-bar">
+          <span class="file-name" id="fname-java">Main.java</span>
+          <button class="copy-btn" onclick="copyCode('java')">⎘ Copy</button>
+        </div>
+        <div id="placeholder-java" class="code-placeholder"><span class="code-placeholder-icon">⌨</span>Hit Explain to generate Java code</div>
+        <div class="code-wrap" id="wrap-java" style="display:none;">
+          <div class="line-nums" id="lnums-java"></div>
+          <div class="code-scroll"><pre><code class="language-java" id="code-java"></code></pre></div>
+        </div>
+      </div>
+
+      <div class="code-panel" id="panel-cpp">
+        <div class="editor-bar">
+          <span class="file-name" id="fname-cpp">main.cpp</span>
+          <button class="copy-btn" onclick="copyCode('cpp')">⎘ Copy</button>
+        </div>
+        <div id="placeholder-cpp" class="code-placeholder"><span class="code-placeholder-icon">⌨</span>Hit Explain to generate C++ code</div>
+        <div class="code-wrap" id="wrap-cpp" style="display:none;">
+          <div class="line-nums" id="lnums-cpp"></div>
+          <div class="code-scroll"><pre><code class="language-cpp" id="code-cpp"></code></pre></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="footer">Powered by Claude · Last-minute revision made easy</div>
+</div>
+
+<script>
+const POPULAR_BY_CAT={all:["Pointers","Deadlock","Binary Search","TCP/IP","Normalization","Recursion","Neural Networks","OS Scheduling"],os:["Deadlock","OS Scheduling","Virtual Memory","Paging","Semaphore","Process vs Thread","Context Switch","Race Condition"],ds:["Linked List","Hash Map","Binary Tree","Stack","Queue","Heap","Trie","Graph"],algo:["Binary Search","Quick Sort","Merge Sort","BFS","DFS","Dynamic Programming","Greedy Algorithm","Divide and Conquer"],net:["TCP/IP","DNS","HTTP vs HTTPS","OSI Model","Firewall","Load Balancer","REST API","WebSockets"],db:["Normalization","ACID Properties","Indexing","SQL Join","NoSQL","Sharding","Transactions","CAP Theorem"],lang:["Pointers","Recursion","Closures","Garbage Collection","Polymorphism","Generics","Async/Await","Memory Leak"],ml:["Neural Networks","Gradient Descent","Overfitting","Backpropagation","CNN","Transformer","Tokenization","Embeddings"]};
+let codeStore={c:'',python:'',java:'',cpp:''};
+
+function renderPopular(cat){
+  const area=document.getElementById('popular-area');
+  const pills=POPULAR_BY_CAT[cat]||POPULAR_BY_CAT.all;
+  area.innerHTML='<span class="popular-label">Try →</span>';
+  pills.slice(0,6).forEach(t=>{const p=document.createElement('span');p.className='topic-pill';p.textContent=t;p.onclick=()=>{document.getElementById('topicInput').value=t;explain();};area.appendChild(p);});
+}
+
+document.querySelectorAll('.cat-chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    document.querySelectorAll('.cat-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    renderPopular(chip.dataset.cat);
+  });
+});
+document.getElementById('topicInput').addEventListener('keydown',e=>{if(e.key==='Enter')explain();});
+renderPopular('all');
+
+function switchLang(lang){
+  document.querySelectorAll('.lang-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector('[data-lang="'+lang+'"]').classList.add('active');
+  document.querySelectorAll('.code-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+lang).classList.add('active');
+}
+
+function buildLineNums(code,id){
+  const lines=code.split('\n').length;
+  document.getElementById(id).innerHTML=Array.from({length:lines},(_,i)=>i+1).join('<br>');
+}
+
+function setCode(lang,code,topic){
+  const slug=topic.replace(/\s+/g,'_').toLowerCase();
+  const exts={c:'c',python:'py',java:'java',cpp:'cpp'};
+  const base=lang==='java'?'Main':'main';
+  document.getElementById('fname-'+lang).textContent=base+'.'+exts[lang];
+
+  const el=document.getElementById('code-'+lang);
+  el.textContent=code;
+  hljs.highlightElement(el);
+  buildLineNums(code,'lnums-'+lang);
+  codeStore[lang]=code;
+
+  document.getElementById('placeholder-'+lang).style.display='none';
+  document.getElementById('wrap-'+lang).style.display='flex';
+}
+
+function copyCode(lang){
+  const code=codeStore[lang];
+  if(!code)return;
+  navigator.clipboard.writeText(code).then(()=>{
+    const btn=document.querySelector('#panel-'+lang+' .copy-btn');
+    btn.textContent='✓ Copied!';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='⎘ Copy';btn.classList.remove('copied');},2000);
+  });
+}
+
+async function explain(){
+  const input=document.getElementById('topicInput');
+  const topic=input.value.trim();
+  if(!topic){input.focus();return;}
+  const btn=document.getElementById('explainBtn');
+  btn.disabled=true;btn.textContent='Thinking...';
+  document.getElementById('result-area').style.display='none';
+  document.getElementById('loading-area').style.display='block';
+
+  // reset placeholders
+  ['c','python','java','cpp'].forEach(l=>{
+    document.getElementById('placeholder-'+l).style.display='block';
+    document.getElementById('wrap-'+l).style.display='none';
+  });
+
+  const prompt=`You are an expert CS tutor and senior programmer. The user wants to understand: "${topic}"
+
+Respond ONLY with a single valid JSON object. No markdown, no code fences, no preamble, no trailing text.
+
+{
+  "explain": "Three sentences explaining ${topic} clearly. Each sentence on a new line (use \\n).",
+  "example": "A short real-world analogy or intuitive description to understand ${topic} (no code here).",
+  "trick": "One clever mnemonic or mental model to never forget ${topic}.",
+  "code_c": "Complete working C code demonstrating ${topic} with brief inline comments. Newlines as \\n. Escape inner quotes as \\\".",
+  "code_python": "Complete working Python code demonstrating ${topic} with brief inline comments. Newlines as \\n. Escape inner quotes as \\\".",
+  "code_java": "Complete working Java code demonstrating ${topic} inside a class Main with main method. Newlines as \\n. Escape inner quotes as \\\".",
+  "code_cpp": "Complete working C++ code demonstrating ${topic} with brief inline comments. Newlines as \\n. Escape inner quotes as \\\"."
+}
+
+Keep code examples 10-20 lines each. Educational, focused, well-commented.`;
+
+  try{
+    const resp=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:2500,messages:[{role:"user",content:prompt}]})});
+    const data=await resp.json();
+    const raw=data.content.map(b=>b.text||'').join('');
+    let parsed;
+    try{
+      const cleaned=raw.replace(/^```json\s*/,'').replace(/^```\s*/,'').replace(/```\s*$/,'').trim();
+      parsed=JSON.parse(cleaned);
+    }catch(e){
+      parsed={explain:eb(raw,'explain'),example:eb(raw,'example'),trick:eb(raw,'trick'),code_c:eb(raw,'code_c'),code_python:eb(raw,'code_python'),code_java:eb(raw,'code_java'),code_cpp:eb(raw,'code_cpp')};
+    }
+    document.getElementById('result-topic-tag').textContent=topic;
+    document.getElementById('card-explain').textContent=parsed.explain||'—';
+    document.getElementById('card-example').textContent=parsed.example||'—';
+    document.getElementById('card-trick').textContent=parsed.trick||'—';
+    setCode('c',parsed.code_c||'// No C example generated.',topic);
+    setCode('python',parsed.code_python||'# No Python example generated.',topic);
+    setCode('java',parsed.code_java||'// No Java example generated.',topic);
+    setCode('cpp',parsed.code_cpp||'// No C++ example generated.',topic);
+    document.getElementById('loading-area').style.display='none';
+    document.getElementById('result-area').style.display='block';
+  }catch(err){
+    document.getElementById('loading-area').style.display='none';
+    alert('Error fetching explanation. Please try again.');
+    console.error(err);
+  }
+  btn.disabled=false;btn.textContent='Explain ⚡';
+}
+
+function eb(text,key){
+  const re=new RegExp('"'+key+'"\\s*:\\s*"([\\s\\S]*?)"(?=\\s*[,}])');
+  const m=text.match(re);
+  return m?m[1].replace(/\\n/g,'\n').replace(/\\"/g,'"'):'—';
+}
+</script>
+</body>
+</html>
